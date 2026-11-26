@@ -172,6 +172,6 @@ _Add screenshots here (home, single result, bulk results)._ Example: `![Single r
 
 ## Author
 
-- Name: _your name_
-- Email / LinkedIn / GitHub: _your links_
-- College / course: _your details_
+- Name: V.Varshini
+- Email / LinkedIn / GitHub: varshinibabu178@gmail.com,linkedin.com/in/varshini-v-ai/, github.com/varshini-178
+
