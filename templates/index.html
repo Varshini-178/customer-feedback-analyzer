@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_table %}
+{% block title %}Customer Feedback Analyzer{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Customer Feedback Analyzer</h1>
+  <p class="lead">Analyze customer reviews with real pretrained NLP models: sentiment, star rating and emotion,
+    one review at a time or from a CSV file.</p>
+  <div class="action-row">
+    <a class="btn btn-primary" href="{{ url_for('analysis.analyze') }}">Analyze one review</a>
+    <a class="btn" href="{{ url_for('analysis.bulk') }}">Upload a CSV</a>
+  </div>
+</section>
+
+<section aria-labelledby="stats-title">
+  <h2 id="stats-title">This session at a glance</h2>
+  {% if stats.total == 0 %}
+    <div class="empty">
+      <p><strong>No reviews analyzed yet.</strong></p>
+      <p>Statistics appear here after you analyze a review. They are counted only from real results in this browser session.</p>
+    </div>
+  {% else %}
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-value">{{ stats.total }}</span><span class="stat-label">Reviews analyzed</span></div>
+      <div class="stat sentiment-positive"><span class="stat-value">{{ stats.sentiment.positive }}</span><span class="stat-label">Positive</span></div>
+      <div class="stat sentiment-neutral"><span class="stat-value">{{ stats.sentiment.neutral }}</span><span class="stat-label">Neutral</span></div>
+      <div class="stat sentiment-negative"><span class="stat-value">{{ stats.sentiment.negative }}</span><span class="stat-label">Negative</span></div>
+      <div class="stat"><span class="stat-value">{{ stats.average_rating }}</span><span class="stat-label">Average predicted stars</span></div>
+    </div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="recent-title">
+  <div class="section-head">
+    <h2 id="recent-title">Recent analyses</h2>
+    {% if recent %}<a href="{{ url_for('main.history') }}">See all</a>{% endif %}
+  </div>
+  {% if recent %}
+    {{ result_table(recent) }}
+  {% else %}
+    <div class="empty"><p>Nothing here yet. Your latest analyses will be listed here.</p></div>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <p>Three separate models read each review. They answer different questions, so they can disagree.</p>
+  <ul class="plain-list">
+    <li><strong>Sentiment</strong> (<code>{{ models.sentiment }}</code>): is the text positive, neutral or negative?</li>
+    <li><strong>Star rating</strong> (<code>{{ models.rating }}</code>): how many stars (1 to 5) would a review like this likely get?</li>
+    <li><strong>Emotion</strong> (<code>{{ models.emotion }}</code>): which specific feeling is expressed (joy, love, surprise, anger, fear, sadness)?</li>
+  </ul>
+  <p class="muted">Limits: reviews up to {{ limits.max_chars }} characters, CSV files up to {{ limits.max_mb }} MB and {{ limits.max_rows }} rows.</p>
+</section>
+{% endblock %}

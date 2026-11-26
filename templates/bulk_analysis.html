@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Bulk CSV analysis · Customer Feedback Analyzer{% endblock %}
+
+{% block content %}
+<h1>Bulk analysis from a CSV file</h1>
+<p class="lead">Upload a CSV file with one review per row. Every valid row is analyzed with the real models.</p>
+
+<form method="post" action="{{ url_for('analysis.bulk') }}" enctype="multipart/form-data" class="card"
+      data-loading data-loading-text="Analyzing… this can take a few minutes">
+  {{ csrf_input() }}
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+  <label for="file">CSV file</label>
+  <input id="file" type="file" name="file" accept=".csv,text/csv" required
+         data-max-bytes="{{ limits.max_mb * 1024 * 1024 }}" data-max-mb="{{ limits.max_mb }}">
+  <p class="muted" id="file-info">No file chosen.</p>
+
+  <label for="column">Review column <span class="muted">(optional)</span></label>
+  <input id="column" type="text" name="column" maxlength="100" value="{{ column_value }}"
+         placeholder="{{ limits.default_column }}">
+
+  <div class="field-foot">
+    <span class="muted">Max {{ limits.max_mb }} MB · {{ limits.max_rows }} rows</span>
+    <button class="btn btn-primary" type="submit">Upload and analyze</button>
+  </div>
+  <p class="loading-note" hidden>Please wait. Each review is scored by three models on your CPU, so large files take time.
+    Keep this tab open.</p>
+</form>
+
+<section class="card">
+  <h2>File format</h2>
+  <ul class="plain-list">
+    <li>A <strong>.csv</strong> text file with a header row. Default review column name: <code>{{ limits.default_column }}</code> (not case sensitive). Use the box above for a different name.</li>
+    <li>Up to <strong>{{ limits.max_rows }}</strong> data rows and <strong>{{ limits.max_mb }} MB</strong>. Each review up to <strong>{{ limits.max_chars }}</strong> characters.</li>
+    <li>UTF-8 is best. Windows Excel's default "CSV" encoding is also accepted.</li>
+    <li>Blank rows and over-long reviews are not analyzed; they are listed as rejected, with the row number and reason.</li>
+    <li>Files are processed in memory and never saved to disk.</li>
+  </ul>
+  <pre class="code">feedback
+"The delivery was fast and the packaging was perfect."
+"Stopped working after two days. Very disappointed."</pre>
+  <a class="btn" href="{{ url_for('main.sample_csv') }}">Download a sample CSV</a>
+</section>
+{% endblock %}

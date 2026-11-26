@@ -1,0 +1,40 @@
+{# Small reusable pieces. Everything printed here is auto-escaped by Jinja (no |safe anywhere). #}
+
+{% macro stars(n) -%}
+  <span class="stars" role="img" aria-label="{{ n }} out of 5 stars">{{ '★' * n }}{{ '☆' * (5 - n) }}</span>
+{%- endmacro %}
+
+{% macro pct(value) -%}{{ '%.1f'|format(value * 100) }}%{%- endmacro %}
+
+{% macro local_time(iso) -%}
+  <time class="js-local-time" datetime="{{ iso }}">{{ iso|replace('T', ' ')|replace('Z', ' UTC') }}</time>
+{%- endmacro %}
+
+{% macro result_table(rows, show_time=True) %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Review</th>
+        <th>Sentiment</th>
+        <th>Rating</th>
+        <th>Emotion</th>
+        {% if show_time %}<th>Analyzed</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="review-cell">{{ r.review }}</td>
+        <td><span class="pill sentiment-{{ r.sentiment }}">{{ r.sentiment|capitalize }}</span>
+            <small class="muted">{{ pct(r.sentiment_confidence) }}</small></td>
+        <td>{{ stars(r.rating) }} <small class="muted">{{ pct(r.rating_confidence) }}</small></td>
+        <td><span class="emoji" aria-hidden="true">{{ r.emoji }}</span> {{ r.emotion_name }}
+            <small class="muted">{{ pct(r.emotion_confidence) }}</small></td>
+        {% if show_time %}<td>{{ local_time(r.analyzed_at) }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_table %}
+{% block title %}Bulk results · Customer Feedback Analyzer{% endblock %}
+
+{% block content %}
+<h1>Bulk analysis results</h1>
+
+{% if not latest %}
+  <div class="empty">
+    <p><strong>No bulk results yet.</strong></p>
+    <p>Upload a CSV file to see results here.</p>
+    <a class="btn btn-primary" href="{{ url_for('analysis.bulk') }}">Upload a CSV</a>
+  </div>
+{% else %}
+  {% set counts = {'positive': 0, 'neutral': 0, 'negative': 0} %}
+  {% for r in latest.results %}{% if counts.update({r.sentiment: counts[r.sentiment] + 1}) %}{% endif %}{% endfor %}
+
+  <div class="stat-grid">
+    <div class="stat"><span class="stat-value">{{ latest.results|length }}</span><span class="stat-label">Analyzed</span></div>
+    <div class="stat"><span class="stat-value">{{ latest.rejected|length }}</span><span class="stat-label">Rejected rows</span></div>
+    <div class="stat sentiment-positive"><span class="stat-value">{{ counts.positive }}</span><span class="stat-label">Positive</span></div>
+    <div class="stat sentiment-neutral"><span class="stat-value">{{ counts.neutral }}</span><span class="stat-label">Neutral</span></div>
+    <div class="stat sentiment-negative"><span class="stat-value">{{ counts.negative }}</span><span class="stat-label">Negative</span></div>
+  </div>
+  <p class="muted">The file had {{ latest.total_rows }} data rows.</p>
+
+  {% if latest.results %}
+  <div class="action-row">
+    <a class="btn btn-primary" href="{{ url_for('export.export', fmt='csv', source='latest') }}">Download CSV</a>
+    <a class="btn btn-primary" href="{{ url_for('export.export', fmt='json', source='latest') }}">Download JSON</a>
+    <a class="btn" href="{{ url_for('analysis.bulk') }}">Analyze another file</a>
+  </div>
+  <h2>Results</h2>
+  {{ result_table(latest.results, show_time=False) }}
+  {% else %}
+  <div class="action-row"><a class="btn" href="{{ url_for('analysis.bulk') }}">Try another file</a></div>
+  {% endif %}
+
+  {% if latest.rejected %}
+  <h2>Rejected rows</h2>
+  <p class="muted">Row 1 is the header. These rows were not analyzed.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Row</th><th>Reason</th><th>Text (start)</th></tr></thead>
+      <tbody>
+        {% for item in rejected_shown %}
+        <tr><td>{{ item.row }}</td><td>{{ item.reason }}</td><td class="review-cell">{{ item.preview }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if rejected_hidden %}<p class="muted">…and {{ rejected_hidden }} more rejected rows not shown.</p>{% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

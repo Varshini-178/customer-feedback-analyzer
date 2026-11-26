@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars, pct %}
+{% block title %}Analyze a review · Customer Feedback Analyzer{% endblock %}
+
+{% block content %}
+<h1>Analyze one review</h1>
+<p class="lead">Paste a customer review (up to {{ limits.max_chars }} characters) and run all three models on it.</p>
+
+<form method="post" action="{{ url_for('analysis.analyze') }}" class="card" data-loading
+      data-loading-text="Analyzing…">
+  {{ csrf_input() }}
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <label for="review">Customer review</label>
+  <textarea id="review" name="review" rows="6" maxlength="{{ limits.max_chars }}" required
+            data-counter="review-count" placeholder="e.g. The delivery was quick and the product works great.">{{ review_text }}</textarea>
+  <div class="field-foot">
+    <span class="muted"><span id="review-count">0</span> / {{ limits.max_chars }} characters</span>
+    <button class="btn btn-primary" type="submit">Analyze review</button>
+  </div>
+  <p class="loading-note" hidden>Running three models. The first analysis after starting the app can take
+    a while because the models are loaded from disk (and downloaded on the very first run).</p>
+</form>
+
+{% if result %}
+<section class="card result" aria-live="polite" aria-labelledby="result-title">
+  <h2 id="result-title">Result</h2>
+  <blockquote class="review-quote">{{ result.review }}</blockquote>
+
+  <div class="result-grid">
+    <div class="metric">
+      <span class="metric-label">Sentiment</span>
+      <span class="pill pill-lg sentiment-{{ result.sentiment }}">{{ result.sentiment|capitalize }}</span>
+      <progress value="{{ result.sentiment_confidence }}" max="1" aria-label="Sentiment model probability"></progress>
+      <small class="muted">Model probability: {{ pct(result.sentiment_confidence) }}</small>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Predicted rating</span>
+      <span class="big-stars">{{ stars(result.rating) }}</span>
+      <progress value="{{ result.rating_confidence }}" max="1" aria-label="Rating model probability"></progress>
+      <small class="muted">{{ result.rating }} of 5 · model probability: {{ pct(result.rating_confidence) }}</small>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Detected emotion</span>
+      <span class="big-emoji" aria-hidden="true">{{ result.emoji }}</span>
+      <span class="metric-value">{{ result.emotion_name }}</span>
+      <progress value="{{ result.emotion_confidence }}" max="1" aria-label="Emotion model probability"></progress>
+      <small class="muted">Model probability: {{ pct(result.emotion_confidence) }}</small>
+    </div>
+  </div>
+
+  <p class="explanation">{{ explanation }}</p>
+
+  <details>
+    <summary>How to read these numbers</summary>
+    <ul class="plain-list">
+      <li><strong>Model probability</strong> is how strongly that model prefers its chosen label compared with the other labels. It is <em>not</em> the chance that the answer is correct.</li>
+      <li><strong>Sentiment vs emotion:</strong> sentiment is the overall polarity (positive, neutral, negative). Emotion is the specific feeling. Anger and sadness are both negative sentiment.</li>
+      <li><strong>Sentiment vs rating:</strong> sentiment has 3 classes and was trained on tweets; the rating model has 5 classes and was trained on product reviews. Different training data means they can disagree.</li>
+      <li>The emotion model has no "neutral" option, so a purely factual review is still given one of its six emotions.</li>
+    </ul>
+  </details>
+
+  <div class="action-row">
+    <a class="btn" href="{{ url_for('export.export', fmt='csv', source='latest') }}">Download CSV</a>
+    <a class="btn" href="{{ url_for('export.export', fmt='json', source='latest') }}">Download JSON</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

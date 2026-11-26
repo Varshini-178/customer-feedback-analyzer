@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_table %}
+{% block title %}History · Customer Feedback Analyzer{% endblock %}
+
+{% block content %}
+<h1>Recent analysis feed</h1>
+<p class="lead">The last {{ limits.history }} reviews analyzed in this browser session, newest first.</p>
+<div class="alert alert-info">This history lives in the app's memory only. It disappears when the app restarts and is never written to disk.</div>
+
+{% if rows %}
+  <div class="action-row">
+    <a class="btn btn-primary" href="{{ url_for('export.export', fmt='csv', source='history') }}">Download CSV</a>
+    <a class="btn btn-primary" href="{{ url_for('export.export', fmt='json', source='history') }}">Download JSON</a>
+    <form method="post" action="{{ url_for('main.clear_history') }}" class="inline-form">
+      {{ csrf_input() }}
+      <button class="btn btn-danger" type="submit">Clear history</button>
+    </form>
+  </div>
+  {{ result_table(rows) }}
+{% else %}
+  <div class="empty">
+    <p><strong>No history yet.</strong></p>
+    <p>Analyzed reviews will be listed here.</p>
+    <a class="btn btn-primary" href="{{ url_for('analysis.analyze') }}">Analyze a review</a>
+  </div>
+{% endif %}
+{% endblock %}

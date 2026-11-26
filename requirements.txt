@@ -1,0 +1,8 @@
+# Minimum versions. After a successful install on YOUR machine you can freeze the
+# exact working versions with:   pip freeze > requirements-lock.txt
+Flask>=3.0
+pandas>=2.2
+python-dotenv>=1.0
+torch>=2.6          # on Windows, pip installs the CPU build by default
+transformers>=4.46
+pytest>=8.0
