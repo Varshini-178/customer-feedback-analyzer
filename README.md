@@ -168,7 +168,14 @@ See `.env.example`. Key settings: `SECRET_KEY`, `MAX_REVIEW_CHARS`, `MAX_UPLOAD_
 
 ## Screenshots
 
-_Add screenshots here (home, single result, bulk results)._ Example: `![Single review result](docs/screenshots/single-result.png)`
+### Home dashboard
+![Home dashboard](docs/screenshots/home.png)
+
+### Single review analysis
+![Single review result](docs/screenshots/single-result.png)
+
+### Bulk CSV analysis
+![Bulk results](docs/screenshots/bulk-results.png)
 
 ## Author
 
